@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.redcore.dev/blade/bladefile-lock.v1.schema.json",
+  "title": "RedCore Bladefile.lock v1",
+  "description": "The signed, deterministic resolution record for one Bladefile v1 recipe.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "bladefile",
+    "artifact",
+    "target",
+    "source",
+    "packages",
+    "integrity"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "redcore.blade/bladefile-lock/v1"
+    },
+    "bladefile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "digest"],
+      "properties": {
+        "schemaVersion": {
+          "const": "redcore.blade/bladefile/v1"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "artifact": {
+      "$ref": "https://schemas.redcore.dev/blade/bladefile.v1.schema.json#/$defs/artifact"
+    },
+    "target": {
+      "$ref": "https://schemas.redcore.dev/blade/bladefile.v1.schema.json#/$defs/target"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "packages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8192,
+      "items": {
+        "$ref": "#/$defs/package"
+      },
+      "description": "The complete resolved package closure in strictly increasing package-name order."
+    },
+    "integrity": {
+      "$ref": "#/$defs/integrity"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "format": "uri"
+    },
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "digest", "sizeBytes"],
+      "properties": {
+        "reference": {
+          "$ref": "#/$defs/reference"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "sizeBytes": {
+          "$ref": "#/$defs/sizeBytes"
+        }
+      }
+    },
+    "detachedSignature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "reference",
+        "digest",
+        "sizeBytes",
+        "signerFingerprint"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "openpgp"
+        },
+        "reference": {
+          "$ref": "#/$defs/reference"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "sizeBytes": {
+          "$ref": "#/$defs/sizeBytes"
+        },
+        "signerFingerprint": {
+          "type": "string",
+          "pattern": "^(?:[A-F0-9]{40}|[A-F0-9]{64})$"
+        }
+      }
+    },
+    "signedArtifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "digest", "sizeBytes", "signature"],
+      "properties": {
+        "reference": {
+          "$ref": "#/$defs/reference"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "sizeBytes": {
+          "$ref": "#/$defs/sizeBytes"
+        },
+        "signature": {
+          "$ref": "#/$defs/detachedSignature"
+        }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "database"],
+      "properties": {
+        "name": {
+          "$ref": "https://schemas.redcore.dev/blade/bladefile.v1.schema.json#/$defs/repositoryName"
+        },
+        "database": {
+          "$ref": "#/$defs/artifactReference"
+        }
+      }
+    },
+    "sizeBytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 17179869184,
+      "description": "Exact encoded artifact byte length; consumers must also enforce stricter per-kind streaming and decompression limits."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["distribution", "snapshot", "keyring", "repositories"],
+      "properties": {
+        "distribution": {
+          "const": "archlinux"
+        },
+        "snapshot": {
+          "$ref": "https://schemas.redcore.dev/blade/bladefile.v1.schema.json#/$defs/snapshotDate"
+        },
+        "keyring": {
+          "$ref": "#/$defs/signedArtifactReference"
+        },
+        "repositories": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/repository"
+          },
+          "description": "Resolved repositories in strictly increasing name order."
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "architecture", "repository", "archive"],
+      "properties": {
+        "name": {
+          "$ref": "https://schemas.redcore.dev/blade/bladefile.v1.schema.json#/$defs/packageName"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+:-]*$"
+        },
+        "architecture": {
+          "enum": ["x86_64", "any"]
+        },
+        "repository": {
+          "$ref": "https://schemas.redcore.dev/blade/bladefile.v1.schema.json#/$defs/repositoryName"
+        },
+        "archive": {
+          "$ref": "#/$defs/signedArtifactReference"
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization",
+        "digestAlgorithm",
+        "signatureDomain",
+        "lockDigest",
+        "signature"
+      ],
+      "properties": {
+        "canonicalization": {
+          "const": "RFC8785-JCS"
+        },
+        "digestAlgorithm": {
+          "const": "sha256"
+        },
+        "signatureDomain": {
+          "const": "REDCORE_BLADE_BLADEFILE_LOCK_V1"
+        },
+        "lockDigest": {
+          "$ref": "#/$defs/digest",
+          "description": "SHA-256 of canonical lock JSON with only integrity.lockDigest and integrity.signature.value omitted."
+        },
+        "signature": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["algorithm", "signerRole", "keyId", "value"],
+          "properties": {
+            "algorithm": {
+              "const": "ed25519"
+            },
+            "signerRole": {
+              "const": "builder"
+            },
+            "keyId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{86}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

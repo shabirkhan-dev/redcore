@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.redcore.dev/blade/lab-spec.v1.schema.json",
+  "title": "RedCore Blade LabSpec v1",
+  "description": "A desired, disposable Blade lab with default-deny networking.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "labId",
+    "engagement",
+    "requestedBy",
+    "idempotencyKey",
+    "expiresAt",
+    "nodes",
+    "networks",
+    "networkPolicy"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "redcore.blade/lab-spec/v1"
+    },
+    "labId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "engagement": {
+      "$ref": "#/$defs/engagement"
+    },
+    "requestedBy": {
+      "$ref": "#/$defs/actor"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "networks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/network"
+      }
+    },
+    "networkPolicy": {
+      "$ref": "#/$defs/networkPolicy"
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63,
+      "pattern": "^[a-z][a-z0-9-]*[a-z0-9]$|^[a-z]$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "engagement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engagementId", "authorizationId", "authorizationExpiresAt"],
+      "properties": {
+        "engagementId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "authorizationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "authorizationExpiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actorId"],
+      "properties": {
+        "actorId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "digest"],
+      "properties": {
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpuCount", "memoryMiB", "workspaceMiB"],
+      "properties": {
+        "cpuCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "memoryMiB": {
+          "type": "integer",
+          "minimum": 128,
+          "maximum": 1048576
+        },
+        "workspaceMiB": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 10485760
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "role", "runtime", "image", "toolPacks", "networks", "resources"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "role": {
+          "enum": ["operator", "target", "service"]
+        },
+        "runtime": {
+          "enum": ["rootless-container", "libvirt-vm"]
+        },
+        "image": {
+          "$ref": "#/$defs/artifact"
+        },
+        "toolPacks": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "networks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        },
+        "resources": {
+          "$ref": "#/$defs/resources"
+        }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "ipv4Cidr", "internetAccess", "hostPacketCapture"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "ipv4Cidr": {
+          "type": "string",
+          "pattern": "^(?:[0-9]{1,3}\\.){3}[0-9]{1,3}/(?:[0-9]|[12][0-9]|3[0-2])$"
+        },
+        "internetAccess": {
+          "const": "denied"
+        },
+        "hostPacketCapture": {
+          "type": "boolean"
+        }
+      }
+    },
+    "portRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      }
+    },
+    "networkRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fromNode", "toNode", "protocol"],
+      "properties": {
+        "fromNode": {
+          "$ref": "#/$defs/name"
+        },
+        "toNode": {
+          "$ref": "#/$defs/name"
+        },
+        "protocol": {
+          "enum": ["tcp", "udp", "icmp"]
+        },
+        "ports": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/portRange"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "protocol": {
+                "const": "icmp"
+              }
+            },
+            "required": ["protocol"]
+          },
+          "then": {
+            "properties": {
+              "ports": false
+            }
+          },
+          "else": {
+            "properties": {
+              "ports": {}
+            },
+            "required": ["ports"]
+          }
+        }
+      ]
+    },
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["defaultDeny", "rules"],
+      "properties": {
+        "defaultDeny": {
+          "const": true
+        },
+        "rules": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/networkRule"
+          }
+        }
+      }
+    }
+  }
+}

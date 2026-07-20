@@ -1,0 +1,327 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.redcore.dev/blade/signed-operation-request.v1.schema.json",
+  "title": "RedCore Blade SignedOperationRequest v1",
+  "description": "A short-lived, signed request for one standalone Blade lab lifecycle operation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "idempotencyKey",
+    "issuedAt",
+    "notBefore",
+    "expiresAt",
+    "target",
+    "actor",
+    "authorization",
+    "scopePolicy",
+    "policyDecisionClaim",
+    "operation",
+    "integrity"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "redcore.blade/signed-operation-request/v1"
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "issuedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notBefore": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Latest time at which a new operation may start; not a runtime TTL."
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "actor": {
+      "$ref": "#/$defs/actor"
+    },
+    "authorization": {
+      "$ref": "#/$defs/authorization"
+    },
+    "scopePolicy": {
+      "$ref": "#/$defs/scopePolicy"
+    },
+    "policyDecisionClaim": {
+      "$ref": "#/$defs/policyDecision"
+    },
+    "operation": {
+      "$ref": "#/$defs/operation"
+    },
+    "integrity": {
+      "$ref": "#/$defs/integrity"
+    }
+  },
+  "$defs": {
+    "sha256Digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "safeName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+@/-]*$"
+    },
+    "uint64String": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,19})$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bladeNodeId", "labId"],
+      "properties": {
+        "bladeNodeId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "labId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actorId", "actorType"],
+      "properties": {
+        "actorId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actorType": {
+          "enum": ["human", "service"]
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engagementId",
+        "authorizationId",
+        "version",
+        "digest",
+        "validUntil"
+      ],
+      "properties": {
+        "engagementId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "authorizationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256Digest"
+        },
+        "validUntil": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "scopePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scopePolicyId", "version", "digest", "validUntil"],
+      "properties": {
+        "scopePolicyId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256Digest"
+        },
+        "validUntil": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "policyDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decisionId",
+        "outcome",
+        "policyVersion",
+        "policyDigest",
+        "evaluatedAt",
+        "validUntil",
+        "evaluatedIntentDigest",
+        "approvalId"
+      ],
+      "properties": {
+        "decisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "outcome": {
+          "const": "allowed"
+        },
+        "policyVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "policyDigest": {
+          "$ref": "#/$defs/sha256Digest"
+        },
+        "evaluatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "validUntil": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evaluatedIntentDigest": {
+          "$ref": "#/$defs/sha256Digest"
+        },
+        "approvalId": {
+          "type": "null",
+          "description": "Approval-backed operations fail closed until an Approval contract and verifier exist."
+        }
+      }
+    },
+    "operation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "labSpecDigest", "labSpec"],
+          "properties": {
+            "kind": {
+              "const": "lab.up"
+            },
+            "labSpecDigest": {
+              "$ref": "#/$defs/sha256Digest"
+            },
+            "labSpec": {
+              "$ref": "https://schemas.redcore.dev/blade/lab-spec.v1.schema.json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "const": "lab.status"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "strategy", "activeSessionPolicy", "expectedGeneration"],
+          "properties": {
+            "kind": {
+              "const": "lab.reset"
+            },
+            "strategy": {
+              "const": "rebuild"
+            },
+            "activeSessionPolicy": {
+              "const": "reject"
+            },
+            "expectedGeneration": {
+              "$ref": "#/$defs/uint64String"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "const": "lab.destroy"
+            }
+          }
+        }
+      ]
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization",
+        "digestAlgorithm",
+        "signatureDomain",
+        "requestDigest",
+        "signature"
+      ],
+      "properties": {
+        "canonicalization": {
+          "const": "RFC8785-JCS"
+        },
+        "digestAlgorithm": {
+          "const": "sha256"
+        },
+        "signatureDomain": {
+          "const": "REDCORE_BLADE_SIGNED_OPERATION_REQUEST_V1"
+        },
+        "requestDigest": {
+          "$ref": "#/$defs/sha256Digest",
+          "description": "SHA-256 of canonical request JSON with only integrity.requestDigest and integrity.signature.value omitted."
+        },
+        "signature": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["algorithm", "signerRole", "keyId", "value"],
+          "properties": {
+            "algorithm": {
+              "const": "ed25519"
+            },
+            "signerRole": {
+              "const": "actor"
+            },
+            "keyId": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 255,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{86}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

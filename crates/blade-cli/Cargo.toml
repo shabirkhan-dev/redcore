@@ -1,0 +1,16 @@
+[package]
+name = "blade-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "blade"
+path = "src/main.rs"
+
+[dependencies]
+blade-core = { path = "../blade-core" }
+clap.workspace = true
+serde_json.workspace = true

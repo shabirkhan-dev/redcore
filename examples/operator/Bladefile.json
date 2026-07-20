@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "redcore.blade/bladefile/v1",
+  "artifact": {
+    "kind": "environment-image",
+    "name": "blade-operator",
+    "version": "1.0.0"
+  },
+  "target": {
+    "os": "linux",
+    "architecture": "x86_64",
+    "format": "oci-image"
+  },
+  "source": {
+    "distribution": "archlinux",
+    "snapshot": "2026-07-01",
+    "repositories": ["core", "extra"]
+  },
+  "packages": ["base", "ca-certificates", "curl", "openssh"]
+}

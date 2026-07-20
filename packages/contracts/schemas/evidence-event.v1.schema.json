@@ -1,0 +1,724 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.redcore.dev/blade/evidence-event.v1.schema.json",
+  "title": "RedCore Blade EvidenceEvent v1",
+  "description": "A hash-verifiable, signed record of one completed Blade run. Evidence bytes are referenced by digest and never embedded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "eventId",
+    "eventType",
+    "run",
+    "context",
+    "execution",
+    "journal",
+    "evidence",
+    "integrity"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "redcore.blade/evidence-event/v1"
+    },
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "eventType": {
+      "const": "run.completed"
+    },
+    "run": {
+      "$ref": "#/$defs/run"
+    },
+    "context": {
+      "$ref": "#/$defs/context"
+    },
+    "execution": {
+      "$ref": "#/$defs/execution"
+    },
+    "journal": {
+      "$ref": "#/$defs/journal"
+    },
+    "evidence": {
+      "$ref": "#/$defs/evidenceCollection"
+    },
+    "integrity": {
+      "$ref": "#/$defs/integrity"
+    }
+  },
+  "$defs": {
+    "sha256Digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "safeName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+@/-]*$"
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runId", "requestId", "idempotencyKey", "operationExpiresAt"],
+      "properties": {
+        "runId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "operationExpiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "scopePolicyReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scopePolicyId", "version", "digest"],
+      "properties": {
+        "scopePolicyId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256Digest"
+        }
+      }
+    },
+    "policyDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decisionId",
+        "outcome",
+        "policyVersion",
+        "policyDigest",
+        "evaluatedAt",
+        "approvalId"
+      ],
+      "properties": {
+        "decisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "outcome": {
+          "enum": ["allowed", "allowed-with-approval"]
+        },
+        "policyVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "policyDigest": {
+          "$ref": "#/$defs/sha256Digest"
+        },
+        "evaluatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "approvalId": {
+          "type": ["string", "null"],
+          "format": "uuid"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "allowed-with-approval"
+              }
+            },
+            "required": ["outcome"]
+          },
+          "then": {
+            "properties": {
+              "approvalId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "approvalId": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actorId", "actorType"],
+      "properties": {
+        "actorId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actorType": {
+          "enum": ["human", "service", "ai"]
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engagementId",
+        "authorizationId",
+        "labId",
+        "bladeNodeId",
+        "labNodeName",
+        "actor",
+        "scopePolicy",
+        "policyDecision"
+      ],
+      "properties": {
+        "engagementId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "authorizationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "labId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "bladeNodeId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "labNodeName": {
+          "$ref": "#/$defs/safeName"
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "scopePolicy": {
+          "$ref": "#/$defs/scopePolicyReference"
+        },
+        "policyDecision": {
+          "$ref": "#/$defs/policyDecision"
+        }
+      }
+    },
+    "versionedComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "digest"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/safeName"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256Digest"
+        }
+      }
+    },
+    "toolExecution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "adapter", "image", "toolPacks"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/safeName"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "adapter": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/versionedComponent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image": {
+          "$ref": "#/$defs/versionedComponent"
+        },
+        "toolPacks": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/versionedComponent"
+          }
+        }
+      }
+    },
+    "exitStatus": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "code"],
+          "properties": {
+            "kind": {
+              "const": "exited"
+            },
+            "code": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "signal"],
+          "properties": {
+            "kind": {
+              "const": "signaled"
+            },
+            "signal": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 255
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "const": "timed-out"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "const": "cancelled"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "reasonCode"],
+          "properties": {
+            "kind": {
+              "const": "failed-to-start"
+            },
+            "reasonCode": {
+              "$ref": "#/$defs/safeName"
+            }
+          }
+        }
+      ]
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hostStartedAt",
+        "hostCompletedAt",
+        "hostRecordedAt",
+        "guestTimeStatus",
+        "guestStartedAt",
+        "guestCompletedAt",
+        "guestTimeReasonCode",
+        "tool",
+        "exitStatus"
+      ],
+      "properties": {
+        "hostStartedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "hostCompletedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "hostRecordedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "guestTimeStatus": {
+          "enum": ["reported-untrusted", "unavailable"]
+        },
+        "guestStartedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "guestCompletedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "guestTimeReasonCode": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/safeName"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tool": {
+          "$ref": "#/$defs/toolExecution"
+        },
+        "exitStatus": {
+          "$ref": "#/$defs/exitStatus"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "guestTimeStatus": {
+                "const": "reported-untrusted"
+              }
+            },
+            "required": ["guestTimeStatus"]
+          },
+          "then": {
+            "properties": {
+              "guestStartedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "guestCompletedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "guestTimeReasonCode": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "guestStartedAt": {
+                "type": "null"
+              },
+              "guestCompletedAt": {
+                "type": "null"
+              },
+              "guestTimeReasonCode": {
+                "$ref": "#/$defs/safeName"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "journal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["streamId", "bootId", "sequence", "previousEventDigest"],
+      "properties": {
+        "streamId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "bootId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sequence": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "previousEventDigest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "evidenceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objectId",
+        "kind",
+        "storageUri",
+        "mediaType",
+        "sizeBytes",
+        "digest",
+        "trustLevel",
+        "sensitivity",
+        "representation",
+        "derivedFromDigest",
+        "capturedAt"
+      ],
+      "properties": {
+        "objectId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "kind": {
+          "enum": [
+            "tool-input",
+            "stdout",
+            "stderr",
+            "produced-file",
+            "packet-capture",
+            "runtime-metadata"
+          ]
+        },
+        "storageUri": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 1024,
+          "pattern": "^(?:blade-spool|redcore-evidence)://[A-Za-z0-9._~/%-]+$"
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+$"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256Digest"
+        },
+        "trustLevel": {
+          "enum": [
+            "host-observed",
+            "guest-reported",
+            "operator-generated",
+            "imported",
+            "ai-derived"
+          ]
+        },
+        "sensitivity": {
+          "enum": ["public", "internal", "confidential", "restricted", "secret"]
+        },
+        "representation": {
+          "enum": ["raw", "redacted"]
+        },
+        "derivedFromDigest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "capturedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "captureSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "objects", "reasonCode"],
+      "properties": {
+        "status": {
+          "enum": ["captured", "truncated", "failed", "not-produced"]
+        },
+        "objects": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/evidenceReference"
+          }
+        },
+        "reasonCode": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/safeName"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "captured"
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "objects": {
+                "type": "array",
+                "minItems": 1
+              },
+              "reasonCode": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasonCode": {
+                "$ref": "#/$defs/safeName"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": ["failed", "not-produced"]
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "objects": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "objects": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "evidenceCollection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completeness",
+        "sensitivity",
+        "inputs",
+        "stdout",
+        "stderr",
+        "producedFiles",
+        "packetCaptures",
+        "runtimeMetadata"
+      ],
+      "properties": {
+        "completeness": {
+          "enum": ["complete", "partial"]
+        },
+        "sensitivity": {
+          "enum": ["public", "internal", "confidential", "restricted", "secret"]
+        },
+        "inputs": {
+          "$ref": "#/$defs/captureSet"
+        },
+        "stdout": {
+          "$ref": "#/$defs/captureSet"
+        },
+        "stderr": {
+          "$ref": "#/$defs/captureSet"
+        },
+        "producedFiles": {
+          "$ref": "#/$defs/captureSet"
+        },
+        "packetCaptures": {
+          "$ref": "#/$defs/captureSet"
+        },
+        "runtimeMetadata": {
+          "$ref": "#/$defs/captureSet"
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization",
+        "digestAlgorithm",
+        "signatureDomain",
+        "eventDigest",
+        "signature"
+      ],
+      "properties": {
+        "canonicalization": {
+          "const": "RFC8785-JCS"
+        },
+        "digestAlgorithm": {
+          "const": "sha256"
+        },
+        "signatureDomain": {
+          "const": "REDCORE_BLADE_EVIDENCE_EVENT_V1"
+        },
+        "eventDigest": {
+          "$ref": "#/$defs/sha256Digest",
+          "description": "SHA-256 of RFC 8785 canonical JSON for the event with only integrity.eventDigest and integrity.signature.value omitted. Signature metadata remains covered."
+        },
+        "signature": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["algorithm", "keyId", "value"],
+          "properties": {
+            "algorithm": {
+              "const": "ed25519"
+            },
+            "keyId": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 255,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]*$"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{86}$",
+              "description": "Unpadded base64url Ed25519 signature over UTF8(signatureDomain), one zero byte, then the raw 32-byte event digest."
+            }
+          }
+        }
+      }
+    }
+  }
+}

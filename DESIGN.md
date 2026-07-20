@@ -1,13 +1,15 @@
 # Design System Brief
 
-This file is the source of truth for AI agents and humans when creating UI in this Starter.
+This file is the source of truth for AI agents and humans when creating UI for **RedCore**
+operator surfaces (web, mobile). Blade CLI and contract work do not use this brief.
 Keep it updated before generating new screens with Codex, Claude Code, Cursor, v0, Open Design,
 Figma MCP, Onlook, Scamp, or similar tools.
 
 ## Product Intent
 
-This Starter should produce production-grade application interfaces, not generic demo pages.
-Generated UI must feel domain-specific, accessible, responsive, and built from reusable components.
+RedCore operator UI should feel like a serious cybersecurity operations console — clear hierarchy,
+dense operational views, signed-evidence timelines, and lab lifecycle controls. Not generic SaaS
+marketing pages inside the product shell.
 
 ## Audience
 

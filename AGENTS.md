@@ -1,12 +1,13 @@
-# Agent instructions (Starter)
+# Agent instructions (RedCore)
 
 Universal instructions for AI agents (Cursor, Copilot, Claude Code, Windsurf, Cline, Aider, etc.).
 Read this file first when working in this repo.
 
 ## Project overview
 
-Monorepo Starter managed with **Turborepo + Bun**. Apps, shared packages, and
-multi-language scripts, all wired into a single lint/format/build/test surface.
+**RedCore + Blade** on a **Turborepo + Bun** monorepo. Blade (contracts + Rust CLI) is the
+active milestone. RedCore operator apps in `apps/*` reuse the Starter kit scaffold for later
+phases. Read [plan.md](plan.md) and [docs/adr/](docs/adr/) before changing execution or policy code.
 
 ## Documentation
 
@@ -18,7 +19,8 @@ There is **no root `docs/` folder**. Project docs live in the docs app:
 
 Key routes: `/docs/quick-start`, `/docs/production-roadmap`, `/docs/architecture`,
 `/docs/docker`, `/docs/deploy`, `/docs/qol`, `/docs/ai-first-workflow`, `/docs/overrides`,
-`/docs/product-system-design`. Also see root `README.md`, `PROJECT.md`, and `DESIGN.md`.
+`/docs/product-system-design`. Blade/RedCore ADRs: `docs/adr/`. Roadmap: `plan.md`.
+Also see root `README.md`, `PROJECT.md`, and `DESIGN.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -30,19 +32,25 @@ Before any Next.js work, find and read the relevant doc in `node_modules/next/di
 ## Repository layout
 
 ```
-school-os/
+redcore/
+├── crates/
+│   ├── blade-cli/       # Blade CLI (read-only today)
+│   └── blade-core/      # Contract validation, doctor
 ├── apps/
-│   ├── web/             # Next.js (React, Tailwind, shadcn-style UI)
-│   ├── mobile/          # Expo Router + NativeWind app (TypeScript)
-│   ├── nest-api/        # NestJS production API (PostgreSQL in later phases)
+│   ├── web/             # Next.js (future RedCore operator UI)
+│   ├── mobile/          # Expo Router + NativeWind (future mobile client)
+│   ├── nest-api/        # NestJS API spine (future redcore-api)
 │   ├── docs/            # Docs site (Fumadocs); source in apps/docs/content/docs/
 │   ├── ai-api/          # FastAPI AI assist (uv); Nest proxies, never public LLM keys
-│   └── rust/            # Rust binary (Cargo, Axum)
+│   └── rust/            # Optional Rust demo app (not Blade)
 
 ├── packages/
+│   ├── contracts/       # @redcore/contracts — Bladefile, LabSpec, evidence schemas
 │   ├── typescript-config/ # Shared tsconfig bases (base.json, nextjs.json)
 │   ├── ui/              # Shared web UI primitives + shadcn styles/tokens
 │   └── logger/          # Shared logger (TS + Rust)
+├── docs/adr/              # Blade/RedCore architecture decision records
+├── examples/              # Bladefile and lab spec fixtures
 ├── scripts/             # Utility scripts: bash/, python/
 ├── docker/              # Docker Compose fragments (see docker/README.md)
 ├── .cursor/rules/       # Cursor-specific rules (also summarised below)

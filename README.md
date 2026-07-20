@@ -1,166 +1,117 @@
-# Starter
+# RedCore + Blade
 
-Production-ready monorepo starter built with **Bun + Turborepo**.
+Evidence-first cybersecurity operations platform built on a **Bun + Turborepo** monorepo.
 
-It includes multiple runnable apps (web, mobile, Nest API, docs, Rust), shared packages,
-polyglot scripts, architecture checks, hooks, CI/CD, security workflows, Docker, and a Dev
-Container.
+- **Blade** — trusted execution plane: reproducible lab environments, policy, signed evidence, cleanup. Standalone product; works from the CLI with no RedCore required.
+- **RedCore** — operator and orchestration layer (web, API, mobile) built around Blade. Planned; not the current milestone.
 
-> Workspace packages currently use the `@school-os/*` npm scope (technical imports). Product
-> naming in docs and UI is **Starter**.
+This repo is **contract-first**. Blade ships as a read-only CLI today; RedCore apps reuse the Starter kit layout for future operator UI and API work.
+
+> Workspace UI packages still use the `@school-os/*` npm scope (shared starter imports). RedCore domain packages use `@redcore/*` (e.g. `@redcore/contracts`).
 
 ## Quick start
 
 **Prerequisites**
 
-- [Bun](https://bun.sh) `1.3.11`
-- Optional: Docker Compose `v2.20+`, Rust
+- [Bun](https://bun.sh) `1.3.13`
+- [Rust](https://rustup.rs) `1.97` with `rustfmt` and `clippy` (for Blade)
+- Optional: Docker Compose `v2.20+`
 
 ```bash
-git clone https://github.com/shabirkhan-dev/starter.git
-cd starter
+git clone https://github.com/shabirkhan-dev/redcore.git
+cd redcore
 bun install
 bun run prepare
+```
+
+### Blade (current milestone)
+
+```bash
+cargo generate-lockfile   # first time only
+bun run test:contracts
+bun run test:blade
+bun run blade -- version
+bun run blade -- doctor
+bun run blade -- build validate examples/operator/Bladefile.json
+bun run blade -- lab validate examples/labs/web-pentest.lab.json
+```
+
+Validation commands accept `--output text` or `--output json`. Exit codes: `0` ok, `1` contract/prereq fail, `2` usage, `3` input/read error, `4` engine error.
+
+Lock resolution, artifact downloads, image builds, runtime provisioning, networking, and evidence capture are **not implemented yet**. See [docs/architecture/phase-gap.md](docs/architecture/phase-gap.md) and [plan.md](plan.md).
+
+### Full monorepo dev (Starter apps)
+
+```bash
 bun run dev
 ```
 
-## Monorepo at a glance
+| App | URL (dev) |
+| --- | --- |
+| Web | http://localhost:3000 |
+| Nest API | http://localhost:4000 |
+| Docs | http://localhost:3002/docs |
+
+## Repository layout
 
 | Area | Purpose |
 | --- | --- |
-| `apps/` | Runnable products/services: web, mobile, Nest API, docs, Rust |
-| `packages/` | Shared workspace packages used across apps (`@school-os/*`) |
-| `scripts/` | Utility + test scripts in Bash/Python |
-| `docker/` | Docker Compose fragments used by root `docker-compose.yml` |
-| `.github/workflows/` | CI, CD, and security automation |
-| `.devcontainer/` | Reproducible development environment |
+| `crates/` | Blade Rust workspace (`blade-cli`, `blade-core`) |
+| `packages/contracts` | `@redcore/contracts` — Bladefile, LabSpec, EvidenceEvent, SignedOperationRequest v1 |
+| `packages/ui`, `logger`, `typescript-config` | Shared Starter kit packages (`@school-os/*`) |
+| `apps/web`, `mobile`, `nest-api`, `docs`, `ai-api`, `rust` | Future RedCore operator surfaces (Starter scaffold today) |
+| `docs/adr`, `docs/architecture` | Blade/RedCore architecture decisions and gap report |
+| `examples/` | Operator Bladefile and lab spec fixtures |
+| `plan.md` | Living product and roadmap document |
+| `docker/`, `.github/workflows/` | Compose fragments, CI/CD, security |
 
-## Apps (each piece)
-
-| App | Stack | What it covers |
-| --- | --- | --- |
-| `apps/web` | Next.js 16, React 19, Tailwind 4 | Main web app + Vitest + Playwright e2e |
-| `apps/mobile` | Expo SDK 57, Expo Router, React Native, NativeWind | Mobile app with file-based routing |
-| `apps/nest-api` | NestJS 11, Zod, Jest | Production API spine (REST, PostgreSQL in later phases) |
-| `apps/docs` | Next.js + Fumadocs + MDX | Documentation site |
-| `apps/rust` | Cargo, clippy, rustfmt | Rust binary app and tests |
-
-## Shared packages
-
-| Package | Purpose |
-| --- | --- |
-| `packages/ui` | Shared web UI primitives (`@school-os/ui`) + design tokens |
-| `packages/logger` | Shared logger for TypeScript and Rust |
-| `packages/typescript-config` | Shared TS config presets (`base`, `nextjs`, `expo`) |
-
-## Root commands (single interface)
-
-Run from repo root with `bun run <task>`:
+## Root commands
 
 | Command | Purpose |
 | --- | --- |
-| `bun run dev` | Start workspace development servers with Turbo |
-| `bun run build` | Build all apps/packages |
-| `bun run start` | Start app `start` scripts through Turbo |
-| `bun run lint` | Lint workspace + script directories |
-| `bun run lint:fix` | Auto-fix lint issues where supported |
-| `bun run format` | Format TS/JS + shell/Python + Rust |
-| `bun run typecheck` | Run TypeScript type checks |
-| `bun run test` | Run workspace tests + script tests |
-| `bun run test:coverage` | Run coverage/multi-language test pass |
-| `bun run test:e2e:web` | Run Playwright e2e for web app |
-| `bun run architecture:check` | Enforce import boundary rules |
+| `bun run blade -- <args>` | Run the Blade CLI (`cargo run -p blade-cli`) |
+| `bun run test:contracts` | Test `@redcore/contracts` |
+| `bun run test:blade` | `cargo test` for Blade crates |
+| `bun run check:contracts` | Typecheck contracts package |
+| `bun run check:blade` | `cargo check` for Blade workspace |
+| `bun run dev` | Start Starter app dev servers (Turbo) |
+| `bun run build` | Build all apps |
+| `bun run lint` / `lint:fix` | Biome + script linters |
+| `bun run format` | Format TS/JS, shell, Python, Rust |
+| `bun run typecheck` | TypeScript across workspaces |
+| `bun run test` / `test:coverage` | Workspace tests + coverage |
+| `bun run test:e2e:web` | Playwright e2e for web |
+| `bun run architecture:check` | Import boundary rules |
 | `bun run preflight` | Lint + typecheck + test |
 
-## Tooling and features
+## Language boundaries
 
-- **Package manager:** Bun workspaces (`apps/*`, `packages/*`)
-- **Monorepo orchestration:** Turborepo task pipeline
-- **TS/JS lint + format:** Biome (`biome.json`, tabs, line width 100)
-- **Git hooks:** Lefthook (format/lint/typecheck/architecture + file-size + secret scan + commit message checks)
-- **Architecture guardrails:** `scripts/architecture/check-boundaries.sh`
-- **Polyglot quality tooling:**
-  - Bash: ShellCheck + shfmt
-  - Python: Ruff + pytest
-  - Rust: rustfmt + clippy + cargo test
-- **CI/CD + security:** GitHub Actions for CI gates, deploy template, dependency review, CodeQL, Dependabot
-- **Workspace conventions:** shared TS configs, shared Tailwind tokens, shared logger package
+- **Rust** — Blade CLI, daemon (planned), policy, runtimes, networking, evidence, TTL, reconciliation.
+- **Bun + TypeScript** — contracts, workspace tooling; later RedCore API and web app.
+- **Python** — isolated tool adapters and automation at package boundaries only.
 
-## Running apps directly
-
-You can target one app with `bun --cwd <path> run <script>`, for example:
-
-- `bun --cwd apps/web run dev`
-- `bun --cwd apps/mobile run start`
-- `bun --cwd apps/nest-api run dev`
-- `bun --cwd apps/docs run dev`
-- `bun --cwd apps/rust run dev`
-
-### shadcn/ui (monorepo)
-
-Add components from the **app** directory so the CLI installs primitives into `packages/ui`:
-
-```bash
-cd apps/web
-bunx --bun shadcn@latest add button
-```
-
-Import shared UI as `@school-os/ui/components/...`. See `packages/ui/README.md`.
+Blade runs on Windows, macOS, and Linux. Container side effects run on a **Linux execution plane** (native Linux, WSL2, VM, or cloud). Clients control Blade over an authenticated API; they do not run Podman directly. See [docs/adr/0006-portable-clients-use-a-linux-blade-execution-plane.md](docs/adr/0006-portable-clients-use-a-linux-blade-execution-plane.md).
 
 ## Docker
-
-Postgres + Nest API + Next.js via Compose fragments under `docker/compose/`:
 
 ```bash
 cp env.docker.example .env
 docker compose up -d --build
 ```
 
-- Web: http://localhost:3000 — Nest: http://localhost:4000 — Postgres: localhost:5433
-- Compose fragments live in `docker/compose/` (no obsolete `version:` key)
-- Optional Rust API: `docker compose --profile rust up -d --build`
-- See [apps/docs](apps/docs) (`/docs/docker`) and [docker/README.md](docker/README.md)
+Web `:3000` · Nest `:4000` · Postgres host `:5433`. Details: [docker/README.md](docker/README.md) and the docs app route `/docs/docker`.
 
-## Deploy (Vercel + Render + Neon)
+## Documentation
 
-- **Web** and **docs** → Vercel (`apps/web/vercel.json`, `apps/docs/vercel.json`)
-- **Nest API** → Render Blueprint (`render.yaml`) with **Neon** `DATABASE_URL`
-- Step-by-step: docs app route `/docs/deploy` (source `apps/docs/content/docs/deploy.mdx`)
-
-## Reproducible development
-
-- **Dev Container:** `.devcontainer/` includes Bun, Rust, C, Python, Lua toolchain
-- **Agent guidance:** `AGENTS.md` + `.cursor/rules/`
-- **Project standards:** EditorConfig + Biome + Lefthook + architecture checks
-
-## Documentation map
-
-Human and agent docs live in the **docs app** (`apps/docs`). There is **no root `docs/` folder**.
-
-```bash
-bun --cwd apps/docs run dev
-```
-
-Source MDX: `apps/docs/content/docs/`. Then open:
-
-- [/docs](http://localhost:3002/docs) — docs home
-- [/docs/quick-start](http://localhost:3002/docs/quick-start)
-- [/docs/production-roadmap](http://localhost:3002/docs/production-roadmap)
-- [/docs/product-system-design](http://localhost:3002/docs/product-system-design)
-- [/docs/architecture](http://localhost:3002/docs/architecture)
-- [/docs/docker](http://localhost:3002/docs/docker)
-- [/docs/deploy](http://localhost:3002/docs/deploy)
-- [/docs/qol](http://localhost:3002/docs/qol)
-- [/docs/ai-first-workflow](http://localhost:3002/docs/ai-first-workflow)
-- [/docs/overrides](http://localhost:3002/docs/overrides)
-
-Root quick refs:
-
-- [PROJECT.md](PROJECT.md) - project overview and conventions
-- [DESIGN.md](DESIGN.md) - design-system brief for humans and AI agents
-- [CHANGELOG.md](CHANGELOG.md) - notable changes
-- [AGENTS.md](AGENTS.md) - instructions for AI agents
-- [scripts/README.md](scripts/README.md) - script layout and usage
+| Doc | Purpose |
+| --- | --- |
+| [plan.md](plan.md) | Vision, phases, and immediate next steps |
+| [docs/adr/](docs/adr/) | Architecture decision records |
+| [docs/architecture/phase-gap.md](docs/architecture/phase-gap.md) | Phase 0/1 gap report |
+| [PROJECT.md](PROJECT.md) | Monorepo layout and conventions |
+| [AGENTS.md](AGENTS.md) | Instructions for AI agents |
+| [DESIGN.md](DESIGN.md) | UI design brief (operator surfaces) |
+| `apps/docs` | Fumadocs site (`bun --cwd apps/docs run dev`) |
 
 ## License
 

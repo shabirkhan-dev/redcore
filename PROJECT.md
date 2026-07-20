@@ -1,180 +1,84 @@
-# Starter - Project overview
+# RedCore — Project overview
 
-This document is the deeper technical reference for the Starter monorepo.
-For quick setup/use, start with `README.md`.
+Technical reference for the RedCore + Blade monorepo. For setup, start with [README.md](README.md). For product direction, see [plan.md](plan.md).
 
-## What this repository includes
+## What this repository is
 
-Monorepo school-os managed by **Bun + Turborepo**, with:
+**RedCore + Blade** on a **Bun + Turborepo** starter-kit foundation:
 
-- Multiple app templates (web, mobile, API, docs, Rust)
-- Shared workspace packages (`@school-os/*`)
-- Polyglot scripts and quality tooling
-- Architecture boundary checks
-- Git hooks and CI/CD/security pipelines
-- Optional Docker and Dev Container workflows
+- **Blade** (active): contract-first Rust CLI and `@redcore/contracts` TypeScript validators.
+- **RedCore** (planned): operator web, API, and mobile built in `apps/*` once Blade local MVP ships.
+- **Starter scaffold**: shared UI, Nest API spine, docs app, Docker, CI/CD, hooks — reused as the platform shell.
 
 ## Repository layout
 
 ```text
-school-os/
-├── apps/                     # Runnable applications
-│   ├── web/                  # Next.js app
-│   ├── mobile/               # Expo Router + NativeWind app
-│   ├── nest-api/             # NestJS production API
-│   ├── docs/                 # Documentation app (Next.js + Fumadocs)
-│   └── rust/                 # Rust binary app (Cargo)
+redcore/
+├── crates/
+│   ├── blade-cli/          # Read-only `blade` CLI
+│   └── blade-core/         # Contract types, validation, doctor
 ├── packages/
-│   ├── logger/               # Shared logger (TypeScript + Rust)
-│   ├── typescript-config/    # Shared TS config bases
-│   └── ui/                   # Shared web UI primitives + design tokens
-├── scripts/                  # Bash, Python scripts and tests
-├── docker/                   # Docker Compose fragments
-├── .github/workflows/        # CI/CD/security workflows
-├── .devcontainer/            # Reproducible development environment
-├── biome.json                # Formatter/linter config (TS/JS)
-├── lefthook.yml              # Git hooks
-├── turbo.json                # Turborepo pipeline
-├── package.json              # Root scripts + workspaces
-├── CHANGELOG.md              # Keep a Changelog history
-└── AGENTS.md                 # Universal AI agent guidance
+│   ├── contracts/          # @redcore/contracts (schemas + validators)
+│   ├── ui/                 # @school-os/ui (shared web UI)
+│   ├── logger/             # @school-os/logger
+│   └── typescript-config/  # @school-os/typescript-config
+├── apps/
+│   ├── web/                # Next.js (future RedCore operator UI)
+│   ├── mobile/             # Expo (future mobile client)
+│   ├── nest-api/           # NestJS (future redcore-api)
+│   ├── docs/               # Fumadocs site
+│   ├── ai-api/             # Optional FastAPI assist
+│   └── rust/               # Optional Rust demo app
+├── docs/
+│   ├── adr/                # Architecture decision records
+│   └── architecture/       # Phase gap and architecture notes
+├── examples/               # Bladefile and LabSpec fixtures
+├── scripts/                # Bash, Python utilities and tests
+├── docker/                 # Compose fragments
+├── plan.md                 # Living roadmap (single source of truth)
+├── Cargo.toml              # Blade Rust workspace
+└── package.json            # Bun workspaces + root scripts
 ```
 
-Documentation is served by `apps/docs` (`bun --cwd apps/docs run dev` → http://localhost:3002/docs).
-There is no root `docs/` directory.
-## Apps and stacks
+Product docs for the Starter apps live in `apps/docs/content/docs/`. Blade/RedCore ADRs live in root `docs/adr/`.
 
-| App | Stack | Notes |
-| --- | --- | --- |
-| `apps/web` | Next.js 16, React 19, Tailwind 4 | Includes unit/integration and Playwright e2e flow |
-| `apps/mobile` | Expo SDK 57, Expo Router, React Native, NativeWind | Mobile-first file-based routing |
-| `apps/nest-api` | NestJS 11, Zod, Jest | Production API spine |
-| `apps/docs` | Next.js + Fumadocs + MDX | Project docs site |
-| `apps/rust` | Cargo, clippy, rustfmt | Rust application template |
-
-## Shared packages
-
-| Package | Workspace import | Purpose |
-| --- | --- | --- |
-| `packages/ui` | `@school-os/ui` | Shared web UI primitives + design tokens |
-| `packages/logger` | `@school-os/logger` | Shared structured logger for TypeScript and Rust |
-| `packages/typescript-config` | `@school-os/typescript-config` | Reusable TypeScript config presets |
-
-## Root command surface
-
-Run commands from repo root:
+## Blade workspace commands
 
 | Command | Purpose |
 | --- | --- |
-| `bun run dev` | Start `dev` tasks via Turborepo |
-| `bun run build` | Build workspace targets |
-| `bun run start` | Start runtime targets |
-| `bun run lint` | Lint workspace + scripts |
-| `bun run lint:fix` | Apply lint autofixes |
-| `bun run format` | Format TS/JS + shell/Python + Rust |
-| `bun run typecheck` | TypeScript type checking |
-| `bun run test` | Run tests in workspace + scripts |
-| `bun run test:coverage` | Run full coverage-oriented pass |
-| `bun run test:e2e:web` | Web Playwright e2e |
-| `bun run architecture:check` | Enforce architecture boundaries + kebab-case naming |
+| `bun run blade -- <args>` | Run Blade CLI |
+| `bun run test:contracts` | Bun tests for `@redcore/contracts` |
+| `bun run test:blade` | `cargo test --workspace` |
+| `bun run check:contracts` | `tsc --noEmit` on contracts |
+| `bun run check:blade` | `cargo check --workspace` |
+| `bun run build:blade` | `cargo build --workspace` |
+
+## Monorepo commands (Starter kit)
+
+| Command | Purpose |
+| --- | --- |
+| `bun run dev` | Turbo dev servers |
+| `bun run build` | Build workspace |
+| `bun run lint` / `lint:fix` | Biome + script linters |
+| `bun run format` | Format all languages |
+| `bun run typecheck` | TypeScript check |
+| `bun run test` / `test:coverage` | Tests + coverage |
+| `bun run test:e2e:web` | Playwright e2e |
+| `bun run architecture:check` | Import boundaries + naming |
 | `bun run preflight` | Lint + typecheck + test |
-| `bun run prepare` | Install git hooks (Lefthook) |
 
-### Running one app directly
+## Conventions
 
-Use:
+- **Formatter**: Biome (tabs, line width 100) for TS/JS.
+- **Commits**: Conventional Commits, lowercase, enforced by Lefthook.
+- **Rust**: `crates/` workspace at repo root; not under `apps/rust`.
+- **Contracts**: versioned JSON schemas in `packages/contracts/schemas/`; unknown versions fail closed.
+- **Package scopes**: `@redcore/*` for domain; `@school-os/*` retained from starter kit for shared UI/tooling.
 
-```bash
-bun --cwd <app-path> run <script>
-```
+## Key files for agents
 
-Examples:
-
-- `bun --cwd apps/web run dev`
-- `bun --cwd apps/mobile run start`
-- `bun --cwd apps/nest-api run dev`
-- `bun --cwd apps/docs run dev`
-- `bun --cwd apps/rust run dev`
-
-## Tooling and quality system
-
-### Monorepo and package management
-
-- **Bun** is the only package manager (`bun@1.3.11`)
-- Workspaces: `apps/*` and `packages/*`
-- **Turborepo** orchestrates shared tasks (`turbo.json`)
-
-### Linting and formatting
-
-- **Biome** is the TS/JS formatter+linter (`biome.json`)
-- Formatting style: tabs, line width 100
-- Root `format` and `lint` scripts also run language-specific tools
-
-### Language-specific tools
-
-- **Bash:** `shellcheck`, `shfmt`
-- **Python:** `ruff`, `pytest`
-- **Rust:** `cargo fmt`, `cargo clippy`, `cargo test`
-
-### Git hooks
-
-Configured in `lefthook.yml`:
-
-- Pre-commit: trailing whitespace fix, format, lint:fix, typecheck, architecture check
-- Safety checks: large file guard, secret scan
-- Commit-msg hook: message quality rules
-
-Install hooks with:
-
-```bash
-bun run prepare
-```
-
-### Architecture enforcement
-
-- Rule checks run via `bun run architecture:check`
-- Script location: `scripts/architecture/check-boundaries.sh`
-- See docs app `/docs/architecture` for boundaries and allowed dependency flow
-
-## CI/CD and security
-
-- **CI:** `.github/workflows/ci.yml` runs lint/typecheck/test/e2e jobs
-- **CD:** `.github/workflows/cd.yml` is a staged deploy template (`main` and version tags)
-- **Security:** `.github/workflows/security.yml` + Dependabot + CodeQL
-
-## Docker workflow
-
-Postgres, Nest API, and Next.js are composed through root `docker-compose.yml` with fragment
-files under `docker/compose/` (Compose Spec — no top-level `version` key).
-
-```bash
-cp env.docker.example .env
-docker compose up -d --build
-```
-
-Defaults: web `3000`, Nest `4000`, Postgres host `5433`. Optional Rust profile:
-`docker compose --profile rust up -d --build`.
-
-More details: docs app `/docs/docker` and `docker/README.md`.
-
-## Dev Container workflow
-
-`.devcontainer/` provides a reproducible setup with Bun, Rust, C, Python, Lua, and related tools.
-
-- Open in VS Code/Cursor and choose **Reopen in Container**
-- See `.devcontainer/README.md` for exact toolchain and post-create steps
-
-## Conventions and development rules
-
-- Primary repository guidance: `AGENTS.md`
-- Cursor-specific rules: `.cursor/rules/`
-- Architecture baseline: docs app `/docs/architecture`
-- Override process: docs app `/docs/overrides`
-- Use workspace imports as `@school-os/<package>`
-
-## Related docs
-
-- `README.md` - quick start and high-level navigation
-- Docs app (`apps/docs`): `/docs/product-system-design`, `/docs/qol`, `/docs/production-roadmap`
-- `scripts/README.md` - script usage and structure
-- `apps/*/README.md` - per-app setup and workflows
+- [plan.md](plan.md) — phases, exit criteria, backlog
+- [docs/adr/](docs/adr/) — language boundaries, evidence model, execution plane
+- [docs/architecture/phase-gap.md](docs/architecture/phase-gap.md) — what is and is not built
+- [AGENTS.md](AGENTS.md) — agent workflow and commands
+- [DESIGN.md](DESIGN.md) — UI standards for future operator surfaces

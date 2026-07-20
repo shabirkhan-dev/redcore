@@ -9,30 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- NestJS auth API (`/api/v1/auth/*`) with JWT login/register/me for the web app.
-- Shared UI auth components via shadcn (`alert`, `spinner`, `input-group`) in `@school-os/ui`.
-- Web login/register flows that call Nest only (no multi-backend API switcher).
-- Conventional Commits enforcement in `commit-msg` hook (typed prefixes + all-lowercase subjects).
-- Docker Compose services for Nest API and Next.js web (multi-stage images, healthchecks, no Compose `version` key).
+- Replatform on Starter kit monorepo (Turbo, Biome, Lefthook, CI/CD, Docker, apps scaffold).
+- Blade Rust workspace (`crates/blade-cli`, `crates/blade-core`).
+- `@redcore/contracts` package with Bladefile, LabSpec, EvidenceEvent, SignedOperationRequest v1.
+- ADRs, phase-gap report, examples, and [plan.md](plan.md).
 
 ### Changed
 
-- Documentation lives only in `apps/docs` (Fumadocs). Removed the root `docs/` pointer folder.
-- Architecture boundary check scopes deep `@/modules/*/*/*` imports to consumers outside `src/modules/`.
-- Root `format` script tolerates missing local `cargo`/`shfmt` tooling.
-- Agent and README docs maps point at `apps/docs` routes (`http://localhost:3002/docs`).
+- Repository is now RedCore + Blade on the Starter kit foundation.
+- Root docs (`README.md`, `PROJECT.md`, `AGENTS.md`) describe Blade-first milestones and planned RedCore operator apps.
 
-### Removed
-
-- Root `docs/` directory (stale pointer after the docs app migration).
-- Web API backend switcher (Python / Rust / Hono).
-
-## [0.1.0] - 2026-02-10
+## [0.0.1] - 2026-07-20
 
 ### Added
 
-- Initial Starter monorepo layout (Turborepo + Bun).
-- Dual license: MIT and Apache-2.0.
+- Initial contract-first RedCore + Blade foundation (pre-replatform).
 
-[Unreleased]: https://github.com/shabirkhan-dev/starter/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/shabirkhan-dev/starter/releases/tag/v0.1.0
+[Unreleased]: https://github.com/shabirkhan-dev/redcore/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/shabirkhan-dev/redcore/releases/tag/v0.0.1

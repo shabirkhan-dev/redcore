@@ -4,12 +4,12 @@ services:
     build:
       context: ../..
       dockerfile: apps/rust/Dockerfile
-    image: starter-rust-api:local
+    image: redcore-rust-api:local
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-starter}:${POSTGRES_PASSWORD:-starter}@postgres:5432/${POSTGRES_DB:-starter}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-redcore}:${POSTGRES_PASSWORD:-redcore}@postgres:5432/${POSTGRES_DB:-redcore}
       PORT: 3002
-      APP_NAME: starter-rust
+      APP_NAME: redcore-rust
       APP_VERSION: 0.1.0
       NODE_ENV: production
     ports:

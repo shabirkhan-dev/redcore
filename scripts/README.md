@@ -1,4 +1,4 @@
-# Starter scripts
+# RedCore scripts
 
 Scripts live under **`scripts/`** at repo root, organized by language: **bash**, **python**.
 

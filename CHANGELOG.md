@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Replatform on Starter kit monorepo (Turbo, Biome, Lefthook, CI/CD, Docker, apps scaffold).
+- GitHub repo description, topics, and `v0.1.0` release tag.
+- SEO metadata for web app, docs app, landing site config, and root `package.json` keywords.
+- CI and Security badges in README.
+
+### Changed
+
+- Docs and landing metadata rebranded from Starter to RedCore + Blade.
 - Blade Rust workspace (`crates/blade-cli`, `crates/blade-core`).
 - `@redcore/contracts` package with Bladefile, LabSpec, EvidenceEvent, SignedOperationRequest v1.
 - ADRs, phase-gap report, examples, and [plan.md](plan.md).

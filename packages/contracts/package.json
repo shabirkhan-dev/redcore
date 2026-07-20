@@ -1,6 +1,7 @@
 {
   "name": "@redcore/contracts",
   "version": "0.1.0",
+  "description": "Versioned RedCore + Blade contracts: Bladefile, LabSpec, EvidenceEvent, and SignedOperationRequest schemas and validators.",
   "private": true,
   "type": "module",
   "exports": {

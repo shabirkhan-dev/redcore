@@ -1,5 +1,8 @@
 # RedCore + Blade
 
+[![CI](https://github.com/shabirkhan-dev/redcore/actions/workflows/ci.yml/badge.svg)](https://github.com/shabirkhan-dev/redcore/actions/workflows/ci.yml)
+[![Security](https://github.com/shabirkhan-dev/redcore/actions/workflows/security.yml/badge.svg)](https://github.com/shabirkhan-dev/redcore/actions/workflows/security.yml)
+
 Evidence-first cybersecurity operations platform built on a **Bun + Turborepo** monorepo.
 
 - **Blade** — trusted execution plane: reproducible lab environments, policy, signed evidence, cleanup. Standalone product; works from the CLI with no RedCore required.

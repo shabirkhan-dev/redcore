@@ -1,6 +1,29 @@
 {
   "name": "redcore",
   "version": "0.1.0",
+  "description": "Evidence-first cybersecurity ops platform: Blade CLI, versioned lab contracts, and a Bun + Turborepo monorepo for RedCore operator apps.",
+  "keywords": [
+    "redcore",
+    "blade",
+    "cybersecurity",
+    "pentest",
+    "red-team",
+    "devsecops",
+    "evidence-first",
+    "contracts",
+    "rust",
+    "bun",
+    "turborepo",
+    "monorepo"
+  ],
+  "homepage": "https://github.com/shabirkhan-dev/redcore#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shabirkhan-dev/redcore.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shabirkhan-dev/redcore/issues"
+  },
   "private": true,
   "license": "MIT OR Apache-2.0",
   "packageManager": "bun@1.3.13",

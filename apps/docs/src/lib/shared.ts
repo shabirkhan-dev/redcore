@@ -1,11 +1,12 @@
-export const appName = "Starter Docs";
+export const appName = "RedCore Docs";
+export const appDescription =
+	"Documentation for RedCore + Blade: contracts, CLI, monorepo tooling, and operator roadmap.";
 export const docsRoute = "/docs";
 export const docsImageRoute = "/og/docs";
 export const docsContentRoute = "/llms.mdx/docs";
 
-// fill this with your actual GitHub info, for example:
 export const gitConfig = {
 	user: "shabirkhan-dev",
-	repo: "school-os",
+	repo: "redcore",
 	branch: "main",
 };

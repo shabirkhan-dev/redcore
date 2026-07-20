@@ -25,6 +25,17 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
 	title: SITE.title,
 	description: SITE.description,
+	openGraph: {
+		title: SITE.title,
+		description: SITE.description,
+		siteName: SITE.name,
+		type: "website",
+	},
+	twitter: {
+		card: "summary_large_image",
+		title: SITE.title,
+		description: SITE.description,
+	},
 };
 
 export default function LandingLayout({ children }: Readonly<{ children: React.ReactNode }>) {

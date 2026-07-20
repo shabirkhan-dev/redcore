@@ -12,10 +12,10 @@ import {
 import type { IconSvgElement } from "@hugeicons/react";
 
 export const SITE = {
-	name: "Starter",
-	title: "Starter — production Bun + Turborepo kit",
+	name: "RedCore",
+	title: "RedCore + Blade — evidence-first cybersecurity ops",
 	description:
-		"Bun + Turborepo starter with Next.js, Expo, NestJS, docs, and Rust — shared UI, hooks, CI, and Docker included.",
+		"Contract-first lab platform with Blade CLI, Bladefile and LabSpec schemas, signed evidence, and a Bun + Turborepo monorepo for operator apps.",
 } as const;
 
 export type NavLink = {
